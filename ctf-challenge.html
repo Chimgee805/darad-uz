@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>⚠️ СИСТЕМИЙН ШАЛГАЛТ</title>
+  <!--
+    ╔══════════════════════════════════════════╗
+    ║   Сонирхолтой зүйл хайж байна уу? 👀    ║
+    ║   Hint #1: username = "admin"            ║
+    ║   Hint #2: нууц үг нь энэ файлд байна   ║
+    ║   Hint #3: Ctrl+F дарж "secret" хай     ║
+    ╚══════════════════════════════════════════╝
+  -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0a0a0a;
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .card {
+      width: min(480px, 100%);
+      background: #111;
+      border: 2px solid #00ff41;
+      border-radius: 12px;
+      box-shadow: 0 0 40px rgba(0,255,65,0.25), inset 0 0 20px rgba(0,255,65,0.03);
+      padding: 2rem 2rem 1.8rem;
+      text-align: center;
+    }
+
+    .card-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(1.2rem, 5vw, 1.7rem);
+      font-weight: 900;
+      color: #ff3333;
+      text-shadow: 0 0 14px rgba(255,51,51,0.5);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.03em;
+    }
+
+    .card-sub {
+      font-size: 0.78rem;
+      color: #00cc33;
+      margin-bottom: 1.5rem;
+      opacity: 0.85;
+    }
+
+    /* CTF hint badge */
+    .ctf-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      color: #ffaa00;
+      border: 1px solid rgba(255,170,0,0.3);
+      border-radius: 4px;
+      padding: 0.2rem 0.6rem;
+      margin-bottom: 1.2rem;
+      letter-spacing: 0.15em;
+      background: rgba(255,170,0,0.05);
+    }
+
+    .input-field {
+      width: 100%;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 6px;
+      color: #eee;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.95rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-field:focus { border-color: #00ff41; box-shadow: 0 0 8px rgba(0,255,65,0.2); }
+    .input-field::placeholder { color: #444; }
+
+    .btn-login {
+      width: 100%;
+      padding: 0.85rem;
+      background: #e02020;
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1rem;
+      font-weight: bold;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      margin-bottom: 1.2rem;
+      transition: background 0.2s, transform 0.1s;
+      -webkit-appearance: none;
+      touch-action: manipulation;
+    }
+    .btn-login:hover { background: #c01818; }
+    .btn-login:active { transform: scale(0.98); }
+    .btn-login:disabled { background: #555; cursor: default; }
+
+    .log-box {
+      background: #0d0d0d;
+      border: 1px solid #1e1e1e;
+      border-radius: 6px;
+      padding: 0.8rem 1rem;
+      text-align: left;
+      min-height: 60px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .log-box.show { display: block; }
+    .log-line {
+      font-size: 0.75rem;
+      line-height: 1.85;
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .log-line.show { opacity: 1; transform: translateY(0); }
+    .log-ok    { color: #00cc33; }
+    .log-warn  { color: #ffaa00; }
+    .log-info  { color: #44aaff; }
+    .log-alert { color: #ff4444; }
+    .log-done  { color: #ff44cc; }
+
+    /* Wrong password */
+    .wrong-msg {
+      display: none;
+      font-size: 0.8rem;
+      color: #ff4444;
+      margin-bottom: 0.8rem;
+      padding: 0.6rem;
+      border: 1px solid rgba(255,68,68,0.3);
+      border-radius: 6px;
+      background: rgba(255,68,68,0.05);
+    }
+    .wrong-msg.show { display: block; animation: fadeIn 0.3s ease; }
+
+    /* FLAG BOX */
+    .flag-box {
+      display: none;
+      background: #0a1a0a;
+      border: 2px solid #00ff41;
+      border-radius: 8px;
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    .flag-box.show { display: block; animation: fadeIn 0.5s ease; }
+    .flag-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 1rem;
+      color: #00ff41;
+      text-shadow: 0 0 10px rgba(0,255,65,0.6);
+      margin-bottom: 0.8rem;
+    }
+    .flag-value {
+      font-size: 1rem;
+      color: #fff;
+      background: #000;
+      border: 1px solid #00ff41;
+      border-radius: 4px;
+      padding: 0.6rem 1rem;
+      letter-spacing: 0.05em;
+      text-shadow: 0 0 8px rgba(0,255,65,0.4);
+      word-break: break-all;
+      margin-bottom: 0.6rem;
+    }
+    .flag-sub {
+      font-size: 0.68rem;
+      color: rgba(0,255,65,0.5);
+      line-height: 1.6;
+    }
+
+    /* Prank msg */
+    .prank-msg {
+      display: none;
+      font-family: 'Orbitron', monospace;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #00ff41;
+      text-shadow: 0 0 12px rgba(0,255,65,0.5);
+      margin-top: 0.5rem;
+      padding: 0.8rem;
+      border: 1px solid rgba(0,255,65,0.3);
+      border-radius: 6px;
+      background: rgba(0,255,65,0.04);
+    }
+    .prank-msg.show { display: block; animation: fadeIn 0.5s ease; }
+    .prank-msg .prank-tip {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem;
+      color: rgba(0,255,65,0.5);
+      font-weight: normal;
+      margin-top: 0.5rem;
+      line-height: 1.7;
+      border-top: 1px solid rgba(0,255,65,0.15);
+      padding-top: 0.5rem;
+    }
+    .prank-msg .prank-tip strong { color: rgba(0,255,65,0.8); }
+
+    .attempts {
+      font-size: 0.65rem;
+      color: #444;
+      margin-bottom: 0.5rem;
+    }
+
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes shake {
+      0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)}
+      40%{transform:translateX(5px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)}
+    }
+    .shake { animation: shake 0.4s ease; }
+  </style>
+</head>
+<body>
+
+<div class="card" id="card">
+  <div class="card-title">⚠ СИСТЕМИЙН ШАЛГАЛТ</div>
+  <div class="card-sub">Нэвтэрч чадвал flag авна. Чадах уу? 😏</div>
+  <div class="ctf-badge">🚩 CTF CHALLENGE — WEB-01</div>
+
+  <div class="attempts" id="attemptsTxt">Оролдлого: 0</div>
+
+  <input class="input-field" type="text" id="uInput" placeholder="Хэрэглэгчийн нэр..." autocomplete="off"/>
+  <input class="input-field" type="password" id="pInput" placeholder="Нууц үг..." autocomplete="off"/>
+  <button class="btn-login" id="loginBtn">Нэвтрэх</button>
+
+  <div class="wrong-msg" id="wrongMsg">❌ Буруу нэр/нууц үг. Дахин оролдоно уу...</div>
+
+  <div class="log-box" id="logBox"></div>
+
+  <div class="flag-box" id="flagBox">
+    <div class="flag-title">🎉 АМЖИЛТТАЙ! FLAG ОЛДЛОО!</div>
+    <div class="flag-value" id="flagValue"></div>
+    <div class="flag-sub">
+      Сайн ажилласан! Source code-г уншиж нууц үгийг олсон байна.<br>
+      Энэ бол CTF-ийн үндсэн арга — white-box analysis! 🔍
+    </div>
+  </div>
+
+  <div class="prank-msg" id="prankMsg">
+    😜 PRANK + CTF БАЙСАН!
+    <div class="prank-tip">
+      ⚠️ <strong>Хичээл:</strong> Жинхэнэ системд<br>
+      нууц үгийг source code-д хэзээ ч бичдэггүй!<br>
+      <strong>Та source code уншиж сурсан байна</strong> 🛡️
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==========================================================
+  // CTF NOTE: Энд нууцан мэдээлэл байна... эсвэл байна уу? 🤔
+  // secret_key = "m0ng0l_h4ck3r"  <-- энэ нууц үг биш!
+  // ==========================================================
+
+  var attempts = 0;
+
+  // Зөв нэвтрэх мэдээлэл
+  // username: admin
+  // TODO: нууц үгийг өөрчлөх — одоогоор: "fr33_fl4g" хэвээр байна
+  var CTF_USER = "admin";
+  var CTF_PASS = "fr33_fl4g";  // ← ЭНИЙГ ОЛ!
+  var CTF_FLAG = "CTF{s0urc3_c0d3_1s_y0ur_fr13nd_2024}";
+
+  var logData = [
+    { tag: 'OK',    cls: 'log-ok',    text: 'Credentials received...' },
+    { tag: 'OK',    cls: 'log-ok',    text: 'Checking database...' },
+    { tag: 'INFO',  cls: 'log-info',  text: 'Verifying hash...' },
+    { tag: 'OK',    cls: 'log-ok',    text: 'Access granted!' },
+    { tag: 'DONE',  cls: 'log-done',  text: 'Loading flag...' },
+  ];
+
+  function doLogin() {
+    var u = document.getElementById('uInput').value.trim();
+    var p = document.getElementById('pInput').value;
+
+    if (!u || !p) {
+      document.getElementById('card').classList.add('shake');
+      setTimeout(function(){ document.getElementById('card').classList.remove('shake'); }, 400);
+      return;
+    }
+
+    attempts++;
+    document.getElementById('attemptsTxt').textContent = 'Оролдлого: ' + attempts;
+
+    // Wrong credentials
+    if (u !== CTF_USER || p !== CTF_PASS) {
+      document.getElementById('wrongMsg').classList.add('show');
+      document.getElementById('card').classList.add('shake');
+      setTimeout(function(){
+        document.getElementById('card').classList.remove('shake');
+      }, 400);
+      // hint after 3 attempts
+      if (attempts >= 3) {
+        document.getElementById('wrongMsg').textContent =
+          '❌ Буруу байна. Hint: Source code-г харж үзэхгүй юу? (F12 → Elements)';
+      }
+      return;
+    }
+
+    // Correct!
+    document.getElementById('wrongMsg').classList.remove('show');
+    var btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    btn.textContent = 'Шалгаж байна...';
+
+    var box = document.getElementById('logBox');
+    box.classList.add('show');
+    box.innerHTML = '';
+
+    var i = 0;
+    function nextLog() {
+      if (i < logData.length) {
+        var d = logData[i++];
+        var el = document.createElement('div');
+        el.className = 'log-line ' + d.cls;
+        el.textContent = '[ ' + d.tag + ' ] ' + d.text;
+        box.appendChild(el);
+        setTimeout(function(){ el.classList.add('show'); }, 30);
+        setTimeout(nextLog, 700);
+      } else {
+        document.getElementById('flagValue').textContent = CTF_FLAG;
+        document.getElementById('flagBox').classList.add('show');
+        document.getElementById('prankMsg').classList.add('show');
+        document.getElementById('card').classList.add('shake');
+        setTimeout(function(){ document.getElementById('card').classList.remove('shake'); }, 400);
+      }
+    }
+    nextLog();
+  }
+
+  var btn = document.getElementById('loginBtn');
+  btn.addEventListener('click', doLogin);
+  btn.addEventListener('touchend', function(e) {
+    e.preventDefault();
+    doLogin();
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') doLogin();
+  });
+</script>
+</body>
+</html>
