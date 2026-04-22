@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>⚠️ СИСТЕМИЙН ШАЛГАЛТ</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0a0a0a;
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .card {
+      width: min(480px, 100%);
+      background: #111;
+      border: 2px solid #00ff41;
+      border-radius: 12px;
+      box-shadow: 0 0 40px rgba(0,255,65,0.25), inset 0 0 20px rgba(0,255,65,0.03);
+      padding: 2rem 2rem 1.8rem;
+      text-align: center;
+    }
+
+    .card-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(1.2rem, 5vw, 1.7rem);
+      font-weight: 900;
+      color: #ff3333;
+      text-shadow: 0 0 14px rgba(255,51,51,0.5);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.03em;
+    }
+
+    .card-sub {
+      font-size: 0.78rem;
+      color: #00cc33;
+      margin-bottom: 1.5rem;
+      opacity: 0.85;
+    }
+
+    .input-field {
+      width: 100%;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 6px;
+      color: #eee;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.95rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-field:focus { border-color: #00ff41; box-shadow: 0 0 8px rgba(0,255,65,0.2); }
+    .input-field::placeholder { color: #444; }
+
+    .btn-login {
+      width: 100%;
+      padding: 0.85rem;
+      background: #e02020;
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1rem;
+      font-weight: bold;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      margin-bottom: 1.2rem;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-login:hover { background: #c01818; }
+    .btn-login:active { transform: scale(0.98); }
+    .btn-login:disabled { background: #555; cursor: default; }
+
+    /* LOG BOX */
+    .log-box {
+      background: #0d0d0d;
+      border: 1px solid #1e1e1e;
+      border-radius: 6px;
+      padding: 0.8rem 1rem;
+      text-align: left;
+      min-height: 60px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .log-box.show { display: block; }
+    .log-line {
+      font-size: 0.75rem;
+      line-height: 1.85;
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .log-line.show { opacity: 1; transform: translateY(0); }
+    .log-ok   { color: #00cc33; }
+    .log-warn { color: #ffaa00; }
+    .log-info { color: #44aaff; }
+    .log-alert{ color: #ff4444; }
+    .log-done { color: #ff44cc; }
+
+    /* REVEALED */
+    .revealed {
+      display: none;
+      background: #0d0d0d;
+      border: 1px solid #ff3333;
+      border-radius: 6px;
+      padding: 1rem;
+      text-align: left;
+      margin-bottom: 1rem;
+    }
+    .revealed.show { display: block; animation: fadeIn 0.4s ease; }
+    .rev-label { font-size: 0.62rem; color: #ff6666; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.6rem; }
+    .rev-row { font-size: 0.88rem; color: #ff3333; text-shadow: 0 0 6px rgba(255,51,51,0.4); margin-bottom: 0.3rem; }
+    .rev-row span { color: #ff8888; }
+    .rev-sent { font-size: 0.68rem; color: #555; margin-top: 0.5rem; }
+
+    /* PRANK REVEAL */
+    .prank-msg {
+      display: none;
+      font-family: 'Orbitron', monospace;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #00ff41;
+      text-shadow: 0 0 12px rgba(0,255,65,0.5);
+      margin-top: 0.5rem;
+      padding: 0.8rem;
+      border: 1px solid rgba(0,255,65,0.3);
+      border-radius: 6px;
+      background: rgba(0,255,65,0.04);
+    }
+    .prank-msg.show { display: block; animation: fadeIn 0.5s ease; }
+    .prank-msg .prank-tip {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem;
+      color: rgba(0,255,65,0.5);
+      font-weight: normal;
+      margin-top: 0.5rem;
+      line-height: 1.7;
+      border-top: 1px solid rgba(0,255,65,0.15);
+      padding-top: 0.5rem;
+    }
+    .prank-msg .prank-tip strong { color: rgba(0,255,65,0.8); }
+
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes shake {
+      0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)}
+      40%{transform:translateX(5px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)}
+    }
+    .shake { animation: shake 0.4s ease; }
+  </style>
+</head>
+<body>
+
+<div class="card" id="card">
+  <div class="card-title">⚠ СИСТЕМИЙН ШАЛГАЛТ</div>
+  <div class="card-sub">Энэ бол миний та нарт барих бэлэг.</div>
+
+  <input class="input-field" type="text" id="uInput" placeholder="Хэрэглэгчийн нэр..." autocomplete="off"/>
+  <input class="input-field" type="password" id="pInput" placeholder="Нууц үг..." autocomplete="off"/>
+  <button class="btn-login" id="loginBtn" onclick="doLogin()">Нэвтрэх</button>
+
+  <div class="log-box" id="logBox"></div>
+
+  <div class="revealed" id="revealed">
+    <div class="rev-label">⚠ Таны оруулсан мэдээлэл:</div>
+    <div class="rev-row">👤 Хэрэглэгч: <span id="shownU"></span></div>
+    <div class="rev-row">🔑 Нууц үг: <span id="shownP"></span></div>
+    <div class="rev-sent">[ Санаа зовох хэрэггүй — серверт юу ч илгээгээгүй 😄 ]</div>
+  </div>
+
+  <div class="prank-msg" id="prankMsg">
+    😜 PRANK БАЙСАН!
+    <div class="prank-tip">
+      ⚠️ <strong>Анхааруулга:</strong> Танихгүй холбоос дээр<br>
+      хэзээ ч нэвтрэх мэдээллээ оруулж болохгүй.<br>
+      <strong>Жинхэнэ халдлага</strong> яг ийм харагдаж болно! 🛡️ <br>
+      <strong>Отгоо нь та нартаа анхааруулж байнаа иймэрхүү холбоос дээр заавал явуулсан хүнээсээ асууж лавлаж байж нэвтэрч байгаарай</strong>
+    </div>
+  </div>
+</div>
+
+<script>
+  const logData = [
+    { tag: 'OK',    cls: 'log-ok',    text: 'Collecting absolutely nothing...' },
+    { tag: 'OK',    cls: 'log-ok',    text: 'Device panic level: 99%' },
+    { tag: 'WARN',  cls: 'log-warn',  text: 'Meme firewall disabled...' },
+    { tag: 'INFO',  cls: 'log-info',  text: 'Releasing prank payload...' },
+    { tag: 'INFO',  cls: 'log-info',  text: '⚠️ Таны утсанд хортой програм суулгагдлаа.....' },
+    { tag: 'ALERT', cls: 'log-alert', text: '📲 Таны утасны зураг, мессежүүд хуулагдаж байна.....' },
+    { tag: 'ALERT', cls: 'log-alert', text: '🏦 Банкны мэдээлэл задруулагдаж байна...' },
+    { tag: 'DONE',  cls: 'log-done',  text: '🔴 Та 60 секундын дотор арга хэмжээ аваагүй бол бүх мэдээлэл нийтлэгдэнэ!' },
+  ];
+
+  function doLogin() {
+    const u = document.getElementById('uInput').value.trim();
+    const p = document.getElementById('pInput').value;
+    if (!u || !p) {
+      document.getElementById('card').classList.add('shake');
+      setTimeout(() => document.getElementById('card').classList.remove('shake'), 400);
+      return;
+    }
+
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    btn.textContent = 'Шалгаж байна...';
+
+    const box = document.getElementById('logBox');
+    box.classList.add('show');
+    box.innerHTML = '';
+
+    let i = 0;
+    function nextLog() {
+      if (i < logData.length) {
+        const d = logData[i++];
+        const el = document.createElement('div');
+        el.className = 'log-line ' + d.cls;
+        el.textContent = `[ ${d.tag} ] ${d.text}`;
+        box.appendChild(el);
+        setTimeout(() => el.classList.add('show'), 30);
+        setTimeout(nextLog, 1500);
+      } else {
+        // Show revealed info
+        document.getElementById('shownU').textContent = u;
+        document.getElementById('shownP').textContent = p;
+        document.getElementById('revealed').classList.add('show');
+        document.getElementById('prankMsg').classList.add('show');
+        document.getElementById('card').classList.add('shake');
+        setTimeout(() => document.getElementById('card').classList.remove('shake'), 400);
+      }
+    }
+    nextLog();
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+</script>
+</body>
+</html>
