@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTF Flag Checker</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131a2e;
+      --card-2: #0f1527;
+      --text: #e8eefc;
+      --muted: #9fb0d4;
+      --accent: #6ee7b7;
+      --danger: #ff6b6b;
+      --warning: #ffd166;
+      --border: rgba(255,255,255,0.08);
+      --shadow: 0 18px 40px rgba(0,0,0,0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(110,231,183,0.12), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(99,102,241,0.15), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 760px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--card), var(--card-2));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 28px 28px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(110,231,183,0.12);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .body {
+      padding: 24px 28px 28px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.03);
+      padding: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: 0.2s border-color, 0.2s transform;
+    }
+
+    input:focus {
+      border-color: rgba(110,231,183,0.55);
+      transform: translateY(-1px);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+
+    .primary {
+      background: var(--accent);
+      color: #062818;
+    }
+
+    .secondary {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+    }
+
+    .danger {
+      background: rgba(255,107,107,0.14);
+      color: #ffd4d4;
+    }
+
+    .status {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      line-height: 1.5;
+      font-weight: 700;
+    }
+
+    .ok {
+      color: var(--accent);
+      border-color: rgba(110,231,183,0.24);
+      background: rgba(110,231,183,0.08);
+    }
+
+    .bad {
+      color: #ffd4d4;
+      border-color: rgba(255,107,107,0.24);
+      background: rgba(255,107,107,0.08);
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .stat .k {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .stat .v {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .foot {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    code {
+      font-family: Consolas, Monaco, monospace;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="hero">
+        <div class="badge">CTF FLAG CHECKER</div>
+        <h1 id="challengeTitle">Hidden Layers</h1>
+        <p class="subtitle" id="challengeDesc">
+          Энэ бол миний хийсэн жижигхэн CTF даалгавар зургийг татаж аваад дотроос нь FLAG-аа олоорой.
+        </p>
+      </div>
+
+      <div class="body">
+        <div class="panel">
+          <label>Challenge файл</label>
+          <div style="display:grid; gap:14px;">
+            <img id="challengeImage" src="c:\Users\Admin.DESKTOP-CC75FM5\Downloads\HTML\budantaiyu.jpg" alt="Challenge image" style="width:100%; max-height:320px; object-fit:contain; border-radius:16px; border:1px solid var(--border); background:rgba(255,255,255,0.03);" />
+            <div class="actions">
+              <a id="downloadLink" href="c:\Users\Admin.DESKTOP-CC75FM5\Downloads\HTML\budantaiyu.jpg" download style="text-decoration:none;">
+                <button type="button" class="primary">Зураг татах</button>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <label for="flagInput">Flag оруулах</label>
+          <input id="flagInput" type="text" placeholder="flag{...}" autocomplete="off" spellcheck="false" />
+          <div class="actions">
+            <button class="primary" id="checkBtn">Шалгах</button>
+            <button class="secondary" id="copyHintBtn">Жишээ формат</button>
+            <button class="danger" id="resetBtn">Түүх цэвэрлэх</button>
+          </div>
+        </div>
+
+        <div id="statusBox" class="status">
+          Хариугаа оруулаад <strong style="margin-left:6px; margin-right:6px;">Шалгах</strong> дээр дар.
+        </div>
+
+        <div class="meta">
+          <div class="stat">
+            <div class="k">Нийт оролдлого</div>
+            <div class="v" id="attemptCount">0</div>
+          </div>
+          <div class="stat">
+            <div class="k">Сүүлийн оролдлого</div>
+            <div class="v" id="lastAttempt">—</div>
+          </div>
+          <div class="stat">
+            <div class="k">Төлөв</div>
+            <div class="v" id="solveState">Unsolved</div>
+          </div>
+        </div>
+
+        <div class="panel foot">
+          Энэ бол миний хийсэн жижигхэн CTF даалгавар зургийг татаж аваад дотроос нь FLAG-аа олоорой. Mouse2-оороо зургаа татаж аваарай
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'ctf_checker_state_v1';
+
+    // ЭНЭ ХЭСГИЙГ ӨӨРЧИЛНӨ:
+    // 1) Доорх title, description-оо хүссэнээрээ солино
+    const CONFIG = {
+      imagePath: 'budantaiyu.jpg',
+      title: 'Hidden Layers',
+      description: 'The image appears corrupted, but something is hidden inside. Extract the real flag and submit it below.',
+
+      // 2) Доорх hash-ийг өөрийн зөв flag-ийн SHA-256 hash-аар солино.
+      // Жишээ нь flag = flag{repair_extract_decrypt}
+      // Терминал дээр:
+      // echo -n "flag{repair_extract_decrypt}" | sha256sum
+      correctFlagHash: '4afabdff1a65cd6d7418276e616d83286153190fd68db3b1ced68555765f1d09'
+    };
+
+    const els = {
+      title: document.getElementById('challengeTitle'),
+      desc: document.getElementById('challengeDesc'),
+      input: document.getElementById('flagInput'),
+      checkBtn: document.getElementById('checkBtn'),
+      copyHintBtn: document.getElementById('copyHintBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      statusBox: document.getElementById('statusBox'),
+      attemptCount: document.getElementById('attemptCount'),
+      lastAttempt: document.getElementById('lastAttempt'),
+      solveState: document.getElementById('solveState')
+    };
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return { attempts: 0, lastAttempt: null, solved: false };
+      }
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return { attempts: 0, lastAttempt: null, solved: false };
+      }
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatTime(isoString) {
+      if (!isoString) return '—';
+      const d = new Date(isoString);
+      return d.toLocaleString('mn-MN');
+    }
+
+    function renderState(state) {
+      document.getElementById('challengeImage').src = CONFIG.imagePath;
+      document.getElementById('downloadLink').href = CONFIG.imagePath;
+      els.title.textContent = CONFIG.title;
+      els.desc.textContent = CONFIG.description;
+      els.attemptCount.textContent = String(state.attempts);
+      els.lastAttempt.textContent = formatTime(state.lastAttempt);
+      els.solveState.textContent = state.solved ? 'Solved ✅' : 'Unsolved';
+    }
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return [...new Uint8Array(hashBuffer)]
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+
+    function setStatus(message, type) {
+      els.statusBox.className = 'status';
+      if (type === 'ok') els.statusBox.classList.add('ok');
+      if (type === 'bad') els.statusBox.classList.add('bad');
+      els.statusBox.textContent = message;
+    }
+
+    async function checkFlag() {
+      const value = els.input.value.trim();
+      const state = loadState();
+
+      if (!value) {
+        setStatus('Эхлээд flag-аа оруулна уу.', 'bad');
+        return;
+      }
+
+      if (!value.startsWith('flag{') || !value.endsWith('}')) {
+        state.attempts += 1;
+        state.lastAttempt = new Date().toISOString();
+        saveState(state);
+        renderState(state);
+        setStatus('Формат буруу байна. Flag нь flag{...} хэлбэртэй байх ёстой.', 'bad');
+        return;
+      }
+
+      if (CONFIG.correctFlagHash === 'REPLACE_WITH_YOUR_SHA256_HASH') {
+        setStatus('Эхлээд код доторх CORRECT_FLAG_HASH утгыг өөрийн hash-аар солино уу.', 'bad');
+        return;
+      }
+
+      const userHash = await sha256Hex(value);
+
+      state.attempts += 1;
+      state.lastAttempt = new Date().toISOString();
+
+      if (userHash === CONFIG.correctFlagHash.toLowerCase()) {
+        state.solved = true;
+        saveState(state);
+        renderState(state);
+        setStatus('✅ Зөв flag байна. Баяр хүргэе!', 'ok');
+      } else {
+        saveState(state);
+        renderState(state);
+        setStatus('❌ Буруу flag байна. Дахин оролдоно уу.', 'bad');
+      }
+    }
+
+    async function copyFormatHint() {
+      const sample = 'flag{your_answer_here}';
+      try {
+        await navigator.clipboard.writeText(sample);
+        setStatus('Жишээ format clipboard руу хуулагдлаа: ' + sample, 'ok');
+      } catch {
+        setStatus('Жишээ format: ' + sample, 'ok');
+      }
+    }
+
+    function resetHistory() {
+      localStorage.removeItem(STORAGE_KEY);
+      const fresh = { attempts: 0, lastAttempt: null, solved: false };
+      renderState(fresh);
+      els.input.value = '';
+      setStatus('Оролдлогын түүх цэвэрлэгдлээ.', 'ok');
+    }
+
+    els.checkBtn.addEventListener('click', checkFlag);
+    els.copyHintBtn.addEventListener('click', copyFormatHint);
+    els.resetBtn.addEventListener('click', resetHistory);
+    els.input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkFlag();
+    });
+
+    renderState(loadState());
+  </script>
+</body>
+</html>
